@@ -151,8 +151,8 @@ class MultiSuSiEIntegrationTests(unittest.TestCase):
             import json as _json
             qc_ms = _json.loads((fmdir / "somascan_multisusie_3cohort" / "P04155_9185-15" / "qc.json").read_text(encoding="utf-8"))
             self.assertIn("kriging_cs_outlier_regions", qc_ms)
-            self.assertIn("kriging_by_cohort", qc_ms["loci"][0]["multisusie"])
-            self.assertEqual(len(qc_ms["loci"][0]["multisusie"]["kriging_by_cohort"]), 3)
+            self.assertIn("kriging_by_cohort", qc_ms["loci"][0]["methods"]["multisusie"])
+            self.assertEqual(len(qc_ms["loci"][0]["methods"]["multisusie"]["kriging_by_cohort"]), 3)
             rep_html = (fmdir / "somascan_multisusie_3cohort" / "P04155_9185-15" / "report.html").read_text(encoding="utf-8")
             self.assertIn("Per-Cohort LD-Mismatch &amp; Kriging Diagnostics", rep_html)
             import csv

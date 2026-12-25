@@ -104,6 +104,16 @@ gwasfm_activate_runtime() {
   export OPENBLAS_NUM_THREADS="${GWASFM_BLAS_THREADS:-4}"
   export OMP_NUM_THREADS="${GWASFM_BLAS_THREADS:-4}"
 
+  if [[ -z "${TAR:-}" ]] || { [[ ! -x "${TAR}" ]] && ! command -v "${TAR}" >/dev/null 2>&1; }; then
+    if command -v gtar >/dev/null 2>&1; then
+      TAR="$(command -v gtar)"
+      export TAR
+    elif command -v tar >/dev/null 2>&1; then
+      TAR="$(command -v tar)"
+      export TAR
+    fi
+  fi
+
   if gwasfm_in_container; then
     export GWASFM_IN_CONTAINER=1
     if [[ -d "/opt/conda/bin" ]]; then
@@ -136,6 +146,9 @@ gwasfm_activate_runtime() {
     esac
     if [[ -d "${prefix}/lib/jvm" ]]; then
       export JAVA_HOME="${prefix}/lib/jvm"
+    fi
+    if [[ -f "${prefix}/ssl/cacert.pem" && ( -z "${SSL_CERT_FILE:-}" || "${SSL_CERT_FILE}" == "/etc/ssl/cert.pem" ) ]]; then
+      export SSL_CERT_FILE="${prefix}/ssl/cacert.pem"
     fi
   fi
   if [[ -d "${HOME}/.local/bin" ]] && ! command -v nextflow >/dev/null 2>&1; then

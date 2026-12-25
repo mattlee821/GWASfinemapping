@@ -42,7 +42,17 @@ on.exit(unlink(work_dir, recursive = TRUE, force = TRUE), add = TRUE)
 
 tar_path <- file.path(work_dir, "carma.tar.gz")
 utils::download.file(url, destfile = tar_path, mode = "wb", quiet = TRUE)
-utils::untar(tar_path, exdir = work_dir)
+tar_cmd <- Sys.getenv("TAR", "")
+if (!nzchar(tar_cmd) || (!file.exists(tar_cmd) && !nzchar(Sys.which(tar_cmd)))) {
+  tar_cmd <- if (nzchar(Sys.which("gtar"))) {
+    Sys.which("gtar")
+  } else if (nzchar(Sys.which("tar"))) {
+    Sys.which("tar")
+  } else {
+    "internal"
+  }
+}
+utils::untar(tar_path, exdir = work_dir, tar = unname(tar_cmd))
 
 src_dirs <- list.dirs(work_dir, full.names = TRUE, recursive = FALSE)
 pkg_dir <- src_dirs[grepl("^CARMA-", basename(src_dirs))][[1L]]
