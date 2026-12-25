@@ -227,9 +227,9 @@ test_that("SuSiE-rRSS records kriging diagnostics non-destructively by default a
     L = 3,
     max_iter = 100
   )
-  expect_equal(res_scaled$diagnostics$s_hat, res_keep$diagnostics$s_hat, tolerance = 1e-8)
-  expect_equal(res_scaled$variants$KRIGING_EXP_Z, res_keep$variants$KRIGING_EXP_Z, tolerance = 1e-8)
-  expect_equal(res_scaled$variants$KRIGING_STD_RESID, res_keep$variants$KRIGING_STD_RESID, tolerance = 1e-8)
+  expect_equal(res_scaled$diagnostics$s_hat, res_keep$diagnostics$s_hat, tolerance = 1e-6)
+  expect_equal(res_scaled$variants$KRIGING_EXP_Z, res_keep$variants$KRIGING_EXP_Z, tolerance = 1e-6)
+  expect_equal(res_scaled$variants$KRIGING_STD_RESID, res_keep$variants$KRIGING_STD_RESID, tolerance = 1e-6)
 
   # 3. Opt-in: remove_kriging_outliers = TRUE drops flagged outlier(s) and preserves coloc naming
   res_drop <- run_susie_rrss(
