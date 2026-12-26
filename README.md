@@ -101,10 +101,10 @@ bash scripts/benchmark.sh --offline
 bash scripts/benchmark.sh
 ```
 
-For the real-data benchmark, `scripts/benchmark.sh` automatically looks for standardised `locke_2015_25673413/standardise/GWAScatalog_GCST002783` and `sun_2023_37794186/standardise/P16860_OID20049` under `~/GWASprocessing/GWAS`, `~/research-local/GWASprocessing/data/GWAS`, or `/Volumes/drive1/research/GWASprocessing/data/GWAS` (or pass `--gwas-root /path/to/GWASprocessing/GWAS`), downloads the Pan-UKB EUR LD blocks live from S3, runs all 5 methods, and checks variant-by-variant PIP and credible-set concordance (`Result: PASS`). On a server you can also run the 3-point PyArrow-cut vs Hail parity check on any standardised GWAS-VCF:
+For the real-data benchmark, `scripts/benchmark.sh` automatically looks for standardised `locke_2015_25673413/standardise/GWAScatalog_GCST002783` and `sun_2023_37794186/standardise/P16860_OID20049` under `$GWASFM_BENCHMARK_GWAS_ROOT`, `$GWAS_WORK_ROOT`, or `~/GWASprocessing/GWAS` (or pass `--gwas-root /path/to/GWASprocessing/GWAS`), downloads the Pan-UKB EUR LD blocks live from S3, runs all 5 methods, and checks variant-by-variant PIP and credible-set concordance (`Result: PASS`). On a server you can also run the 3-point PyArrow-cut vs Hail parity check on any standardised GWAS-VCF:
 
 ```bash
-bash scripts/benchmark.sh --server-panukb /home/leem/GWASprocessing/GWAS/sun_2023_37794186/standardise/P16860_OID20049/P16860_OID20049.gwas.vcf.gz
+bash scripts/benchmark.sh --server-panukb /path/to/GWASprocessing/GWAS/sun_2023_37794186/standardise/P16860_OID20049/P16860_OID20049.gwas.vcf.gz
 ```
 
 ## Usage
@@ -114,16 +114,16 @@ bash scripts/benchmark.sh --server-panukb /home/leem/GWASprocessing/GWAS/sun_202
 `scripts/finemap.sh` reads `GWASprocessing` output folders directly — no file renaming or intermediate conversion is needed. Supply `--outdir` plus 1 of `--input-dir`, `--manifest`, or `--vcf`:
 
 1. **Directory discovery (`--input-dir`):** Point at any of three levels in a `GWASprocessing` tree:
-   - the `GWASprocessing` work root (`/home/leem/GWASprocessing/GWAS`) to discover every `<STUDYID>/standardise/<GWAS_ID>/` across all studies (optionally filtered with `--only-study <STUDYID>`);
-   - a single study directory (`/home/leem/GWASprocessing/GWAS/sun_2023_37794186` or `.../sun_2023_37794186/standardise`) to discover all GWAS in that study (e.g. all UKB-PPP proteins);
-   - a single GWAS folder (`/home/leem/GWASprocessing/GWAS/locke_2015_25673413/standardise/GWAScatalog_GCST002783`) to run 1 trait.
+   - the `GWASprocessing` work root (`/path/to/GWASprocessing/GWAS`) to discover every `<STUDYID>/standardise/<GWAS_ID>/` across all studies (optionally filtered with `--only-study <STUDYID>`);
+   - a single study directory (`/path/to/GWASprocessing/GWAS/sun_2023_37794186` or `.../sun_2023_37794186/standardise`) to discover all GWAS in that study (e.g. all UKB-PPP proteins);
+   - a single GWAS folder (`/path/to/GWASprocessing/GWAS/locke_2015_25673413/standardise/GWAScatalog_GCST002783`) to run 1 trait.
    Both `standardised.gwas.vcf.gz` and `<output_name>.gwas.vcf.gz` (plus `.tbi`, `.metadata.json` and `.qc.json`) are recognised automatically.
 2. **Manifest (`--manifest`):** A tab-separated file with 1 row per GWAS, useful when combining traits from different locations or overriding per-row settings:
 
    ```text
    study_id	gwas_id	gwas_dir	ld_population	gene_id
-   locke_2015_25673413	GWAScatalog_GCST002783	/home/leem/GWASprocessing/GWAS/locke_2015_25673413/standardise/GWAScatalog_GCST002783	EUR	
-   sun_2023_37794186	P16860_OID20049	/home/leem/GWASprocessing/GWAS/sun_2023_37794186/standardise/P16860_OID20049	EUR	P16860
+   locke_2015_25673413	GWAScatalog_GCST002783	/path/to/GWASprocessing/GWAS/locke_2015_25673413/standardise/GWAScatalog_GCST002783	EUR	
+   sun_2023_37794186	P16860_OID20049	/path/to/GWASprocessing/GWAS/sun_2023_37794186/standardise/P16860_OID20049	EUR	P16860
    ```
 
    | Column | Required | Meaning |
@@ -173,18 +173,18 @@ When `--outdir` is omitted, outputs default to `$GWASFM_WORK_ROOT` (`~/GWASfinem
 ```bash
 # Dry-run preflight on a single study from GWASprocessing
 bash scripts/finemap.sh \
-  --input-dir /home/leem/GWASprocessing/GWAS/sun_2023_37794186 \
+  --input-dir /path/to/GWASprocessing/GWAS/sun_2023_37794186 \
   --ld-pop EUR \
   --dry-run
 
 # Local execution: 1 GWAS, all 5 methods
 bash scripts/finemap.sh \
-  --input-dir /home/leem/GWASprocessing/GWAS/locke_2015_25673413/standardise/GWAScatalog_GCST002783 \
+  --input-dir /path/to/GWASprocessing/GWAS/locke_2015_25673413/standardise/GWAScatalog_GCST002783 \
   --ld-pop EUR
 
 # Local or interactive node: custom subset of methods
 bash scripts/finemap.sh \
-  --input-dir /home/leem/GWASprocessing/GWAS/sun_2023_37794186 \
+  --input-dir /path/to/GWASprocessing/GWAS/sun_2023_37794186 \
   --methods "p-ld susie-rrss polyfun" \
   --ld-pop EUR
 
@@ -197,7 +197,7 @@ sbatch scripts/finemap.sh \
 
 # Opt-in MultiSuSiE: jointly fine-map shared cis_gene aptamers across UK EUR + US EUR + US AFR cohorts
 sbatch scripts/finemap.sh \
-  --multisusie-studies /home/leem/GWASprocessing/GWAS/pietzner_2021_34648354,/home/leem/GWASprocessing/GWAS/zhang_2022_35501419_EUR,/home/leem/GWASprocessing/GWAS/zhang_2022_35501419_AFR \
+  --multisusie-studies /path/to/GWASprocessing/GWAS/pietzner_2021_34648354,/path/to/GWASprocessing/GWAS/zhang_2022_35501419_EUR,/path/to/GWASprocessing/GWAS/zhang_2022_35501419_AFR \
   --group-study-id somascan_multisusie_3cohort \
   --cis-significance-lp 0 \
   --max-forks 8 \
@@ -238,7 +238,7 @@ If a large batch was run with `--report false`, render any individual GWAS repor
 
 ```bash
 source scripts/source.sh
-Rscript scripts/render_report.R --gwas-dir /home/leem/GWASfinemapping/results/sun_2023_37794186/P16860_OID20049
+Rscript scripts/render_report.R --gwas-dir /path/to/GWASfinemapping/results/sun_2023_37794186/P16860_OID20049
 ```
 
 #### 6. Read results in R, run `coloc.susie`, or step through scripts interactively

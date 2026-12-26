@@ -157,7 +157,7 @@ PY
   exit 0
 fi
 
-# Mode 2: Offline synthetic benchmark (used in container CI where drive1/S3 are absent)
+# Mode 2: Offline synthetic benchmark (used in container CI where S3 is absent)
 if [[ "$OFFLINE" -eq 1 ]]; then
   echo "=== Deterministic Offline Synthetic Benchmark ==="
   TMP_BENCH="$(mktemp -d "${TMPDIR:-/tmp}/gwasfm-bench-XXXXXX")"
@@ -186,10 +186,9 @@ fi
 # Mode 3 (Default): Real-data benchmark on Locke 2015 BMI + Sun 2023 UKB-PPP P16860_OID20049 (NPPB)
 if [[ -z "$GWAS_ROOT" ]]; then
   for cand in \
-    "${HOME}/research-local/GWASprocessing/data/GWAS" \
-    "/Volumes/drive1/research/GWASprocessing/data/GWAS" \
-    "${HOME}/GWASprocessing/GWAS" \
-    "${HOME}/drive1/research/GWASprocessing/data/GWAS"; do
+    "${GWAS_WORK_ROOT:-}" \
+    "${HOME}/GWASprocessing/GWAS"; do
+    [[ -n "$cand" ]] || continue
     if [[ -d "$cand/locke_2015_25673413/standardise" && -d "$cand/sun_2023_37794186/standardise" ]]; then
       GWAS_ROOT="$cand"
       break

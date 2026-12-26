@@ -8,6 +8,12 @@ report-*.html
 timeline-*.html
 slurm-*.out
 .env
+.env.*
+!.env.example
+server.env
+AGENT.md
+AGENTS.md
+CLAUDE.md
 .tools/
 temp/
 .pytest_cache/
